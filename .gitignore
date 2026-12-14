@@ -1,0 +1,9 @@
+Sentinel_EDU_backup.zip
+**/passwrd.txt
+**/.env
+**/.env.*
+!**/.env.example
+**/.env.txt
+**/node_modules/
+**/dist/
+**/.git/

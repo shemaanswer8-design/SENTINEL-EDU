@@ -1,0 +1,7 @@
+{
+  "name": "sentinel-edu-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix \"Sentinel EDU\" run dev"
+  }
+}
