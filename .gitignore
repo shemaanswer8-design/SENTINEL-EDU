@@ -6,4 +6,8 @@ Sentinel_EDU_backup.zip
 **/.env.txt
 **/node_modules/
 **/dist/
+**/.output/
+**/.vercel/
+**/.wrangler/
+**/.nitro/
 **/.git/

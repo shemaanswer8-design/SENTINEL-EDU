@@ -2,6 +2,8 @@
   "name": "sentinel-edu-workspace",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix \"Sentinel EDU\" run dev"
+    "dev": "npm --prefix \"Sentinel EDU\" run dev",
+    "build": "npm --prefix \"Sentinel EDU\" run build",
+    "start": "npm --prefix \"Sentinel EDU\" run preview"
   }
 }
