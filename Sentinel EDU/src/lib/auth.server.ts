@@ -4,9 +4,9 @@
 // client component.
 
 import {
-  clearSession,
-  getSession,
-  useSession as createSessionManager,
+  deleteCookie,
+  getCookie,
+  setCookie,
 } from "@tanstack/react-start/server";
 import { createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 
@@ -27,16 +27,6 @@ export interface SessionData {
 const SESSION_NAME = "umwarimu_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 const OTP_MAX_AGE_MS = 10 * 60 * 1000; // 10 minutes
-
-function sessionConfig() {
-  const password = process.env["SESSION_SECRET"];
-  if (!password) {
-    throw new Error(
-      "SESSION_SECRET is not configured (must be at least 32 characters — see .env.example).",
-    );
-  }
-  return { name: SESSION_NAME, password, maxAge: SESSION_MAX_AGE };
-}
 
 function secret(): string {
   const value = process.env["SESSION_SECRET"];
@@ -139,14 +129,29 @@ function hmac(value: string): string {
 // established changed, not how it's stored/read) ---
 
 export async function establishSession(data: SessionData): Promise<void> {
-  const session = await createSessionManager<SessionData>(sessionConfig());
-  await session.update(data);
+  const body = Buffer.from(JSON.stringify(data), "utf8").toString("base64url");
+  const value = `${body}.${hmac(body)}`;
+  setCookie(SESSION_NAME, value, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_MAX_AGE,
+  });
 }
 
 export async function getCurrentSessionData(): Promise<SessionData | null> {
-  const session = await getSession<SessionData>(sessionConfig());
-  if (!session.data.username) return null;
-  return session.data as SessionData;
+  const value = getCookie(SESSION_NAME);
+  if (!value) return null;
+  const [body, signature] = value.split(".");
+  if (!body || !signature || signature !== hmac(body)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as SessionData;
+    if (!data.username) return null;
+    return data;
+  } catch {
+    return null;
+  }
 }
 
 /** Throws rather than returning null/undefined, so callers can't
@@ -158,5 +163,5 @@ export async function requireSession(): Promise<SessionData> {
 }
 
 export async function endSession(): Promise<void> {
-  await clearSession(sessionConfig());
+  deleteCookie(SESSION_NAME, { path: "/" });
 }
